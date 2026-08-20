@@ -1,0 +1,22 @@
+# RUN: %p/../../preprocessor_changer_plugin/build/preprocessorChanger project/macro.cpp -o %t.out
+
+# Extract only relevant section
+# RUN: sed -n '/#start/,/#end/p' %t.out > %t.comments_removed_except_line_info
+
+# Sanitize absolute paths:
+#  - #line "/abs/path/file.cpp" -> #line "file.cpp"
+#  - "File: " "/abs/path/file.cpp" -> "File: " "file.cpp"
+# RUN: sed \
+# RUN:   -e '/^#line/s|"[^"]*[/\\]\([^"]*\)"|"\1"|g' \
+# RUN:   -e 's|\("File: " "\)[^"]*[/\\]\([^"]*\)"|\1\2"|g' \
+# RUN:   %t.comments_removed_except_line_info > %t.sanitized
+
+# Sanitize expected output
+# RUN: sed -n '/#start/,/#end/p' %S/expected_macro_expansion_with_line.txt \
+# RUN: | sed \
+# RUN:   -e '/^#line/s|"[^"]*[/\\]\([^"]*\)"|"\1"|g' \
+# RUN:   -e 's|\("File: " "\)[^"]*[/\\]\([^"]*\)"|\1\2"|g' \
+# RUN: > %t.expected.sanitized
+
+# Compare
+# RUN: diff -B %t.sanitized %t.expected.sanitized

@@ -1,0 +1,77 @@
+# Extract tarball if not already extracted
+# RUN: mkdir -p %p/../project && \
+# RUN: tar -xvf %p/../../debugger_tests/big_tests/zlib.tar.gz -C %p/../project/
+
+# Configure
+# RUN: cd %p/../project/zlib && \
+# RUN: CC=clang \
+# RUN: CFLAGS="-g3 -O0 -frecord-command-line" \
+# RUN: ./configure
+
+# Build
+# RUN: cd %p/../project/zlib && make -j4
+
+# Run gdb
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py  %p/../project/zlib/example64 \
+# RUN:   -ex "break %p/../project/zlib/deflate.c:499" \
+# RUN:   -ex "break %p/../project/zlib/deflate.c:679" \
+# RUN:   -ex "break %p/../project/zlib/deflate.c:1969" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "c" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "c" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK1
+
+# CHECK1:        >>> [249] (*((strm)->zalloc))((strm)->opaque, (items), (size))
+# CHECK1:        macro stepping finished. Returning to original PC.                                 
+
+# CHECK1:        >>> [172] s->head[s->hash_size - 1] = NIL; \
+# CHECK1:        >>> [173] zmemzero((Bytef *)s->head, \                               
+# CHECK1:        >>> [175] s->slid = 0; \
+# CHECK1:        macro stepping finished. Returning to original PC. 
+
+# CHECK1:       >>> [161] (UPDATE_HASH(s, s->ins_h, s->window[(str) + (MIN_MATCH-1)]), \
+# CHECK1:       >>> [141] #define UPDATE_HASH(s,h,c) (h = (((h) << s->hash_shift) ^ (c)) & s->hash_mask)
+# CHECK1:       >>> [162] match_head = s->prev[(str) & s->w_mask] = s->head[s->ins_h], \
+# CHECK1:       >>> [163] s->head[s->ins_h] = (Pos)(str))
+
+# CHECK1:       1974            s->prev_length = s->match_length, s->prev_match = s->match_start;
+# CHECK1-NEXT:  macro stepping finished. Returning to original PC.
+
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py  %p/../project/zlib/example64 \
+# RUN:   -ex "break %p/../project/zlib/inflate.c:927" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK2
+
+# CHECK2:        >>> [359] do { \
+# CHECK2:        >>> [360] if (have == 0) goto inf_leave; \
+# CHECK2:        >>> [361] have--; \
+# CHECK2:        >>> [362] hold += (unsigned long)(*next++) << bits; \
+# CHECK2:        >>> [363] bits += 8; 
+# CHECK2:        macro stepping finished. Returning to original PC.
+

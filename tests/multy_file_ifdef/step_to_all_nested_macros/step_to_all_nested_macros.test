@@ -1,0 +1,27 @@
+# XFAIL: *
+# RUN: clang++ -g3 -frecord-command-line %p/../project/main.cpp %p/../project/logger.cpp -o %t.out
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break main.cpp:11" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "step" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "step" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s 
+
+# CHECK: 11	    std::cout << "Program Start.\n";
+# CHECK: >>> [13] #define LOG_DEBUG(msg) internal_log(__FILE__, __LINE__, msg)
+# CHECK: 7	    std::cout << "[DEBUG] " << file << ":" << line << " >> " << message << std::endl;
+# CHECK: macro stepping finished. Returning to original PC.

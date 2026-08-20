@@ -1,0 +1,18 @@
+# RUN: clang++ -g3 -frecord-command-line %p/../project/main.cpp -o %t.out   
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break main.cpp:4" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s 
+
+# CHECK:        >>> [8] std::cout << "C start\n"; \
+# CHECK:        >>> [9] PRINT_D();    \
+# CHECK:        >>> [10] std::cout << "C end\n"; \
+# CHECK:        5           return 0;
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.

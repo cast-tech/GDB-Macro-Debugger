@@ -1,0 +1,51 @@
+# RUN: clang++ -g3 -frecord-command-line %p/../project/main.cpp %p/../project/Subsystem.cpp %p/../project/Core.cpp -o %t.out
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break main.cpp:7" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s
+
+# CHECK:      Breakpoint 1, main ()
+# CHECK: at {{.*}}main.cpp:7
+# CHECK-NEXT: 7 	std::cout << "Starting System Controller...\n";
+
+# CHECK: 9	    NetworkLink netLink;
+
+# CHECK: 12	    std::cout << "...Simulating network degradation...\n";
+
+# CHECK: 13	    netLink.packetLoss = 15;
+
+# CHECK: 14	    netLink.isConnected = false;
+
+# CHECK: 17	    std::cout << "\nPerforming status checks...\n";
+
+
+# CHECK: 22	    if (netLink.packetLoss < 5) {
+
+# CHECK: 26	        std::cout << "Warning: High packet loss detected.\n";
+
+# CHECK: 30	        CRITICAL_ACTION_CHECK(netLink.isConnected, "Network must be connected during high load!", netLink.emergencyReset());
+# CHECK: >>> [21] if (!(expr)) { \
+# CHECK: >>> [23] logCriticalFailure(__FILE__, __LINE__, #expr, msg); \
+# CHECK: >>> [25] std::cout << ">>> Initiating backup procedure...\n"; \
+# CHECK: >>> [26] backupCall; \
+# CHECK: >>> [28] } while(0)
+# CHECK: macro stepping finished. Returning to original PC.

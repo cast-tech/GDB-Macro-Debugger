@@ -1,0 +1,38 @@
+# RUN: clang++ -g3 -frecord-command-line %p/../project/src/fileA.cpp %p/../project/src/fileB.cpp %p/../project/src/main.cpp -o %t.out   
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break fileB.cpp:10" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s 
+
+# CHECK:        >>> [16] std::cout << "Hello from macros1, " << name << "!\n"; \
+
+# CHECK:        11          DOUBLE(6);              // macros1
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        >>> [11] #define DOUBLE(x) do { \
+# CHECK         >>> [12] std::cout << "DOUBLE(" << x << ") = " << ((x) + (x)) << "\n"; \
+
+# CHECK:        12          FILEB_MACRO(7);         // macro defined in same file
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        >>> [4] #define FILEB_MACRO(x) do { \
+
+# CHECK:        >>> [5] std::cout << "FILEB_MACRO(" << x << ") = " << ((x) + 100) << "\n"; \
+
+# CHECK:        13      }
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+

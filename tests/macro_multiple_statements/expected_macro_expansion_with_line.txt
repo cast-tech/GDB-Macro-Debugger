@@ -1,0 +1,15 @@
+int main ( ) {
+int a = 3 ;
+#start9
+#line 9 "/debugger-improvement/tests/macro_multiple_statements/project/macro.cpp" 2 "/debugger-improvement/tests/macro_multiple_statements/project/macro.cpp"
+do { 
+#line 9 "/debugger-improvement/tests/macro_multiple_statements/project/macro.cpp" 3 "/debugger-improvement/tests/macro_multiple_statements/project/macro.cpp"
+int y = a + 1 ; 
+#line 9 "/debugger-improvement/tests/macro_multiple_statements/project/macro.cpp" 4 "/debugger-improvement/tests/macro_multiple_statements/project/macro.cpp"
+a = y * 2 ; 
+#line 9 "/debugger-improvement/tests/macro_multiple_statements/project/macro.cpp" 4 "/debugger-improvement/tests/macro_multiple_statements/project/macro.cpp"
+} while ( 0 ) 
+#end
+;
+return a ;
+}

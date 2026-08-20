@@ -1,0 +1,40 @@
+# Extract tarball if not already extracted
+# RUN: mkdir -p %p/../project && \
+# RUN: tar -xvf %p/../../debugger_tests/big_tests/cpuinfo.tar.gz -C %p/../project/
+
+# RUN: rm -rf %p/../project/cpuinfo/build
+# RUN: mkdir -p %p/../project/cpuinfo/build
+# RUN: cd %p/../project/cpuinfo/build && \
+# RUN:   CC=clang CXX=clang++ cmake %p/../project/cpuinfo \
+# RUN:     -DCMAKE_BUILD_TYPE=Debug \
+# RUN:     -DCMAKE_C_FLAGS="-g3 -O0 -frecord-command-line" \
+# RUN:     -DCMAKE_CXX_FLAGS="-g3 -O0 -frecord-command-line"
+# RUN: cd %p/../project/cpuinfo/build && cmake --build . -- -j1
+
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py  %p/../project/cpuinfo/build/init-bench \
+# RUN:   -ex "break %p/../project/cpuinfo/bench/init.cc:12" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK1                      
+
+# CHECK1:       [1693] benchmark::MaybeReenterWithoutASLR(argc, argv);                     \
+# CHECK1:       [1694] char arg0_default[] = "benchmark";                                  \
+# CHECK1:       [1695] char* args_default = reinterpret_cast<char*>(arg0_default);         \
+# CHECK1:       [1696] if (!argv) {                                                        \
+# CHECK1:       [1700] ::benchmark::Initialize(&argc, argv);                               \
+# CHECK1:       [1701] if (::benchmark::ReportUnrecognizedArguments(argc, argv)) return 1; \
+# CHECK1:       [1702] ::benchmark::RunSpecifiedBenchmarks();                              \
+# CHECK1:       [1703] ::benchmark::Shutdown();                                            \
+# CHECK1:       [1704] return 0;                                                           \
+# CHECK1:       macro stepping finished. Returning to original PC.

@@ -1,0 +1,50 @@
+# RUN: clang++ -g3 -frecord-command-line %p/../project/macro.cpp -o %t.out
+
+# Run gdb
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break %p/../project/macro.cpp:35" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK1
+
+# CHECK1:        [30] y; \
+# CHECK1:        [24] std::cout << x; \
+# CHECK1:        [25] macro7(x); \
+# CHECK1:        [10] std::cout << 99; \
+
+# CHECK1:        [11] std::cout << x;
+# CHECK1:        [26] macro4(x); \
+
+# CHECK1:        [18] std::cout << "ayoo"; \
+# CHECK1:        [19] macro5(macro8(x)); \
+
+# CHECK1:        [14] std::cout << 77; \
+# CHECK1:        [15] x;
+# CHECK1:        [6] std::cout << 101; \
+
+# CHECK1:        [7] std::cout << x;
+# CHECK1:        [20] std::cout << x; \
+# CHECK1:        [21] std::cout << x;
+# CHECK1:        [27] std::cout << x;
+# CHECK1:        macro stepping finished. Returning to original PC.

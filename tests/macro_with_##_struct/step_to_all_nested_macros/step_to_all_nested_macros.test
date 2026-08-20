@@ -1,0 +1,49 @@
+# RUN: clang++ -g -Wno-inline-namespace-reopened-noninline -frecord-command-line %p/../project/macro.cpp -o %t.out
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break macro.cpp:86" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "step" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "python-interactive save_step()" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "next" \
+# RUN:   -ex "python-interactive save_step()" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK1 -dump-input=always
+
+# ============================================================
+# EXPECTED OUTPUT
+# ============================================================
+
+# CHECK1:   macro stepping finished. Returning to original PC.
+# CHECK1:   macro stepping finished. Returning to original PC.
+# CHECK1:   Variable states:
+# CHECK1:   BASE_NAMEVERSION = 1
+# CHECK1:   macro stepping finished. Returning to original PC.
+# CHECK1:   macro stepping finished. Returning to original PC.
+# CHECK1:   Variable states:
+# CHECK1:   unique_var_72 = 42

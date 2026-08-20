@@ -1,0 +1,33 @@
+# Extract tarball
+# RUN: rm -rf %t/project && mkdir -p %t/project && \
+# RUN: tar -xvf %p/../../debugger_tests/big_tests/zlib.tar.gz -C %t/project
+
+# Build
+# RUN: cd %t/project/zlib && \
+# RUN: CC=clang CFLAGS="-g3 -O0 -frecord-command-line" ./configure && \
+# RUN: make -j4
+
+# GDB
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t/project/zlib/example64 \
+# RUN:   -ex "macro_break %t/project/zlib/deflate.c 141" \
+# RUN:   -ex "run" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "c" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "c" \
+# RUN:   -ex "c" \
+# RUN:   -ex "delete breakpoints" \
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s
+
+# CHECK:     >>> [141] #define UPDATE_HASH(s,h,c) (h = (((h) << s->hash_shift) ^ (c)) & s->hash_mask) 
+# CHECK:     macro stepping finished. Returning to original PC.
+
+# CHECK:     >>> [141] #define UPDATE_HASH(s,h,c) (h = (((h) << s->hash_shift) ^ (c)) & s->hash_mask)   
+# CHECK:     >>> [162] match_head = s->prev[(str) & s->w_mask] = s->head[s->ins_h], \ 
+# CHECK:     >>> [163] s->head[s->ins_h] = (Pos)(str))
+# CHECK:     macro stepping finished. Returning to original PC.
+
+# CHECK:     >>> [141] #define UPDATE_HASH(s,h,c) (h = (((h) << s->hash_shift) ^ (c)) & s->hash_mask)
+# CHECK:     >>> [141] #define UPDATE_HASH(s,h,c) (h = (((h) << s->hash_shift) ^ (c)) & s->hash_mask)

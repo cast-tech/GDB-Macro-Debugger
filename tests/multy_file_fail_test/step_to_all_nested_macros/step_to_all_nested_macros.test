@@ -1,0 +1,72 @@
+# XFAIL: *
+# RUN: clang++ -g3 %p/../project/main.cpp %p/../project/calculator.cpp  -o %t.out   
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break main.cpp:4" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s 
+
+# CHECK:        >>> [11] do { std::cout << "[DEBUG] " \
+# CHECK:        >>> [12] << msg << std::endl; } while (0)
+# CHECK:        5       }
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        6           int x = 10, y = 5;
+# CHECK:        8           std::cout << "Add: " << calc.add(x, y) << "\n";
+# CHECK:        8           DEBUG_PRINT("Adding numbers");
+# CHECK:        >>> [11] do { std::cout << "[DEBUG] " \
+# CHECK:        >>> [12] << msg << std::endl; } while (0)
+# CHECK:        9           return a + b;
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        9           std::cout << "Subtract: " << calc.subtract(x, y) << "\n";
+# CHECK:        13          DEBUG_PRINT("Subtracting numbers");
+# CHECK:        >>> [11] do { std::cout << "[DEBUG] " \
+# CHECK:        >>> [12] << msg << std::endl; } while (0)
+# CHECK:        14          return a - b;
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        10          std::cout << "Multiply: " << calc.multiply(x, y) << "\n";
+# CHECK:        18          DEBUG_PRINT("Multiplying numbers");
+# CHECK:        >>> [11] do { std::cout << "[DEBUG] " \
+# CHECK:        >>> [12] << msg << std::endl; } while (0)
+# CHECK:        19          return a * b;
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        11          std::cout << "Divide: " << calc.divide(x, y) << "\n";
+# CHECK:        23          DEBUG_PRINT("Dividing numbers");
+
+# CHECK:        >>> [11] do { std::cout << "[DEBUG] " \
+# CHECK:        >>> [12] << msg << std::endl; } while (0)
+# CHECK:        return SAFE_DIVIDE(a, b);

@@ -1,0 +1,67 @@
+# RUN: clang++ -g3 -frecord-command-line %p/../project/main.cpp -o %t.out   
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break main.cpp:8" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s 
+
+# CHECK:        >>> [7] #define PRINT_VAL(x) std::cout << "[PRINT_VAL] " << #x << " = " << (x) << std::endl;
+# CHECK:        11          COMPLEX_OPERATION(x, y);
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        >>> [15]   int result = (a) * (b);          \
+# CHECK:        >>> [16]   std::cout << "[COMPLEX_OPERATION] " << (a) << " * " << (b) << " = " << result << std::endl; \
+# CHECK:        14          DOUBLE_AND_PRINT(y);
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        >>> [8] do {                             \
+# CHECK:        >>> [9] int val = 2 * (x);          \
+# CHECK:        >>> [10] PRINT_VAL(val);              \
+# CHECK:        >>> [7] #define PRINT_VAL(x) std::cout << "[PRINT_VAL] " << #x << " = " << (x) << std::endl;
+# CHECK:        17          COMPLEX_CHAIN(x, y);
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        >>> [15] do {                             \
+# CHECK:        >>> [16] COMPLEX_OPERATION(a, b);     \
+# CHECK:        >>> [14] do {                                  \
+# CHECK:        >>> [15] int result = (a) * (b);          \
+# CHECK:        >>> [16] std::cout << "[COMPLEX_OPERATION] " << (a) << " * " << (b) << " = " << result << std::endl; \
+# CHECK:        >>> [17] int sum = (a) + (b);         \
+# CHECK:        >>> [18] PRINT_VAL(sum);              \
+# CHECK:        >>> [7] #define PRINT_VAL(x) std::cout << "[PRINT_VAL] " << #x << " = " << (x) << std::endl;
+# CHECK:        >>> [19] DOUBLE_AND_PRINT(sum);       \
+# CHECK:        >>> [9] int val = 2 * (x);          \
+# CHECK:        >>> [10] PRINT_VAL(val);              \
+# CHECK:        >>> [7] #define PRINT_VAL(x) std::cout << "[PRINT_VAL] " << #x << " = " << (x) << std::endl;
+# CHECK:        >>> [20] } while(0)
+# CHECK:        19          return 0;
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.

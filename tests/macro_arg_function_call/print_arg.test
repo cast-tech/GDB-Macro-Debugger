@@ -1,0 +1,16 @@
+# RUN: clang++ -g3 -frecord-command-line %p/project/macro.cpp -o %t.out
+# RUN: gdb -q -x %p/../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../test_print.py" \
+# RUN:   -ex "break macro.cpp:15" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "python-interactive print_test('func_call')" \
+
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "python-interactive print_test('func_call')" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s
+
+# CHECK: Print: 25
+# CHECK: Print: 25

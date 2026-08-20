@@ -1,0 +1,16 @@
+int main ( ) {
+#start9
+#line 9 "/debugger-improvement/tests/macro_multiline/project/macro.cpp" 2 "/debugger-improvement/tests/macro_multiline/project/macro.cpp"
+do { 
+#line 9 "/debugger-improvement/tests/macro_multiline/project/macro.cpp" 3 "/debugger-improvement/tests/macro_multiline/project/macro.cpp"
+int a = 5 ; 
+#line 9 "/debugger-improvement/tests/macro_multiline/project/macro.cpp" 4 "/debugger-improvement/tests/macro_multiline/project/macro.cpp"
+int b = 6 ; 
+#line 9 "/debugger-improvement/tests/macro_multiline/project/macro.cpp" 5 "/debugger-improvement/tests/macro_multiline/project/macro.cpp"
+a += b ; 
+#line 9 "/debugger-improvement/tests/macro_multiline/project/macro.cpp" 5 "/debugger-improvement/tests/macro_multiline/project/macro.cpp"
+} while ( 0 ) 
+#end
+;
+return 0 ;
+}

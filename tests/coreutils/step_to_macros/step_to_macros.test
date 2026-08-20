@@ -1,0 +1,119 @@
+
+# Extract coreutils tarball if not already extracted
+# RUN: mkdir -p %p/../project && \
+# RUN: tar -xf %p/../../debugger_tests/big_tests/coreutils-9.5.tar.xz -C %p/../project/
+
+# Configure
+# RUN: cd %p/../project/coreutils-9.5 && \
+# RUN: FORCE_UNSAFE_CONFIGURE=1 CC=clang \
+# RUN: CFLAGS="-g3 -O0 -fno-omit-frame-pointer -frecord-command-line" \
+# RUN: ./configure
+
+# Build
+# RUN: cd %p/../project/coreutils-9.5 && make -j4
+
+# Run gdb
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py  %p/../project/coreutils-9.5/src/getlimits \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break %p/../project/coreutils-9.5/src/getlimits.c:148" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+# RUN:   -ex "next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK1
+
+# CHECK1:        [133] sprintf (limit + 1, "%ju", (uintmax_t) TYPE##_MAX);               \   
+# CHECK1:        [134] printf (#TYPE"_MAX=%s\n", limit + 1);                                  \
+# CHECK1:        [135] printf (#TYPE"_OFLOW=%s\n", decimal_absval_add_one (limit));           \
+# CHECK1:        [138] sprintf (limit + 1, "%jd", (intmax_t) TYPE##_MIN);            \
+# CHECK1:        [139] printf (#TYPE"_MIN=%s\n", limit + 1);                              \
+# CHECK1:        [140] printf (#TYPE"_UFLOW=%s\n", decimal_absval_add_one (limit));       \
+# CHECK1:        149       print_int (SCHAR);
+# CHECK1-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK1:        [133] sprintf (limit + 1, "%ju", (uintmax_t) TYPE##_MAX);               \              
+# CHECK1:        [134] printf (#TYPE"_MAX=%s\n", limit + 1);                                  \
+# CHECK1:        [135] printf (#TYPE"_OFLOW=%s\n", decimal_absval_add_one (limit));           \
+# CHECK1:        [138] sprintf (limit + 1, "%jd", (intmax_t) TYPE##_MIN);            \
+# CHECK1:        [139] printf (#TYPE"_MIN=%s\n", limit + 1);                              \
+# CHECK1:        [140] printf (#TYPE"_UFLOW=%s\n", decimal_absval_add_one (limit));       \
+# CHECK1:        150       print_int (UCHAR);
+# CHECK1-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK1:        [133] sprintf (limit + 1, "%ju", (uintmax_t) TYPE##_MAX);               \
+# CHECK1:        [134] printf (#TYPE"_MAX=%s\n", limit + 1);                                  \
+# CHECK1:        [135] printf (#TYPE"_OFLOW=%s\n", decimal_absval_add_one (limit));           \
+# CHECK1:        [138] sprintf (limit + 1, "%jd", (intmax_t) TYPE##_MIN);            \
+# CHECK1:        [139] printf (#TYPE"_MIN=%s\n", limit + 1);                              
+# CHECK1:        [140] printf (#TYPE"_UFLOW=%s\n", decimal_absval_add_one (limit));       \
+# CHECK1:        155       print_int (ULONG);
+# CHECK1-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK1:        [144] printf (#TYPE"_MIN="); print_##TYPE (TYPE##_MIN);                      \
+# CHECK1:        [145] printf (#TYPE"_MAX="); print_##TYPE (TYPE##_MAX);
+# CHECK1:        168       print_float (DBL);
+# CHECK1-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK1:        [144] printf (#TYPE"_MIN="); print_##TYPE (TYPE##_MIN);                      \
+# CHECK1:        [145] printf (#TYPE"_MAX="); print_##TYPE (TYPE##_MAX);
+# CHECK1:        169       print_float (LDBL);
+# CHECK1-NEXT:   macro stepping finished. Returning to original PC.
+
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py  %p/../project/coreutils-9.5/src/sort \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break %p/../project/coreutils-9.5/src/sort.c:3584" \
+# RUN:   -ex "run %p/../project/coreutils-9.5/src/sleep.c" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK2
+
+# CHECK2:        [100] #define MAX_MERGE(total, level) (((total) >> (2 * ((level) + 1))) + 1)
+# CHECK2:        macro stepping finished. Returning to original PC.

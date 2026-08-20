@@ -1,0 +1,13 @@
+# RUN: %p/../../preprocessor_changer_plugin/build/preprocessorChanger project/macro.cpp -o %t.out
+
+# 1. Keep only the region between #start... and #end,
+#    then remove empty lines, comments, and all '#' lines (#line, #start, #end).
+# RUN: sed -n '/#start/,/#end/p' %t.out \
+# RUN:   | grep -Ev '^\s*($|#|//)' > %t.actual
+
+# 2. Apply the exact same filtering to the expected output.
+# RUN: sed -n '/#start/,/#end/p' %S/expected_macro_expansion_with_line.txt \
+# RUN:   | grep -Ev '^\s*($|#|//)' > %t.expected
+
+# 3. Compare the filtered outputs.
+# RUN: diff -B %t.actual %t.expected

@@ -1,0 +1,34 @@
+
+# XFAIL: *
+# RUN: clang++ -g3 -frecord-command-line %p/../project/macro.cpp -o %t.out
+
+# Run gdb
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break %p/../project/macro.cpp:18" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK1
+
+# CHECK1:        >>> [13] y; \
+# CHECK1:        >>> [8] std::cout << x; \
+# CHECK1:        >>> [9] macro4(x); \
+# CHECK1:        >>> [4] std::cout << "ayoo"; \
+# CHECK1:        >>> [5] std::cout << x; 
+# CHECK1:        >>> [10] std::cout << x;
+# CHECK1:        >>> [14] y;\
+# CHECK1:        >>> [8] std::cout << x; \
+
+# CHECK1:        >>> [9] macro4(x); \

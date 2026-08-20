@@ -1,0 +1,39 @@
+# RUN: clang++ -g3 -frecord-command-line %p/../project/main.cpp -o %t.out   
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break main.cpp:4" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s 
+
+# CHECK:        >>> [7] std::cout << "Inside MACRO_A (from a.hpp)" << std::endl; \
+# CHECK:        >>> [8] MACRO_B()
+# CHECK:        >>> [7] std::cout << "Inside MACRO_B (from b.hpp)" << std::endl; \
+# CHECK:        >>> [8] MACRO_C()
+# CHECK:        >>> [7] std::cout << "Inside MACRO_C (from c.hpp)" << std::endl; \
+# CHECK:        >>> [8] MACRO_D()
+# CHECK:        >>> [7] std::cout << "Inside MACRO_D (from d.hpp)" << std::endl; \
+# CHECK:        >>> [8] MACRO_E()
+# CHECK:        >>> [7] std::cout << "Inside MACRO_E (from e.hpp)" << std::endl; \
+# CHECK:        >>> [8] MACRO_F()
+# CHECK:        >>> [7] std::cout << "Inside MACRO_F (from f.hpp)" << std::endl;
+# CHECK:        5           return 0;
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.

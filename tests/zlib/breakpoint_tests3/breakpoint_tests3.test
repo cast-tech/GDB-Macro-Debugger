@@ -1,0 +1,45 @@
+# Extract tarball
+# RUN: rm -rf %t/project && mkdir -p %t/project && \
+# RUN: tar -xvf %p/../../debugger_tests/big_tests/zlib.tar.gz -C %t/project
+
+# Configure + build
+# RUN: cd %t/project/zlib && \
+# RUN: CC=clang CFLAGS="-g3 -O0 -frecord-command-line" ./configure && \
+# RUN: make -j4
+
+# GDB
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t/project/zlib/example64 \
+# RUN:   -ex "macro_break %t/project/zlib/deflate.c CLEAR_HASH" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "c" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "c" \
+# RUN:   -ex "c" \
+# RUN:   -ex "c" \
+# RUN:   -ex "c" \
+# RUN:   -ex "c" \
+# RUN:   -ex "delete breakpoints" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s
+
+# CHECK:    >>> [172] s->head[s->hash_size - 1] = NIL; \
+# CHECK:    >>> [173] zmemzero((Bytef *)s->head, \
+# CHECK:    >>> [214] #    define zmemzero(dest, len) memset(dest, 0, len)
+# CHECK:    >>> [175] s->slid = 0; \
+# CHECK:    macro stepping finished. Returning to original PC.
+
+# CHECK:    >>> [172] s->head[s->hash_size - 1] = NIL; \
+# CHECK:    >>> [173] zmemzero((Bytef *)s->head, \
+# CHECK:    >>> [172] s->head[s->hash_size - 1] = NIL; \
+
+# CHECK:    >>> [172] s->head[s->hash_size - 1] = NIL; \
+# CHECK:    >>> [172] s->head[s->hash_size - 1] = NIL; \
+# CHECK:    >>> [171] do { \
+
+# CHECK:    >>> [172] s->head[s->hash_size - 1] = NIL; \
+

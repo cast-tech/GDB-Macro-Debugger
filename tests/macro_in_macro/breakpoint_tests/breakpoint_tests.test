@@ -1,0 +1,23 @@
+# RUN: clang++ -g3 -frecord-command-line %p/../project/macro.cpp -o %t.out   
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "macro_break %p/../project/macro.cpp 16" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s 
+
+# CHECK:        >>> [16] int sq = SQUARE(y);                             \
+# CHECK:        >>> [5] ((x) * (x));        \
+# CHECK:        >>> [16] int sq = SQUARE(y);                             \
+# CHECK:        >>> [6] std::cout << "\n";  \
+# CHECK:        >>> [17] printf("Square of %d is %d\n", (y), sq);        \
+# CHECK:        >>> [18] printf("Double of square is %d\n", 2 * sq);     \
+# CHECK:        macro stepping finished. Returning to original PC.

@@ -1,0 +1,53 @@
+# RUN: clang++ -g3 -frecord-command-line %p/../project/src/fileA.cpp %p/../project/src/fileB.cpp %p/../project/src/main.cpp -o %t.out   
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+# RUN:   -ex "break fileA.cpp:11" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s 
+
+# CHECK:        >>> [16] std::cout << "Hello from macros1, " << name << "!\n"; \
+
+# CHECK:        12          CALC_SUM(5, 7);         // macro from macros2
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        >>> [7]     #define CALC_SUM(x,y) do { \
+# CHECK:        >>> [8]     int sum = (x) + (y); \
+# CHECK:        >>> [9]     std::cout << "SUM(" << x << "," << y << ") = " << sum << "\n"; \
+
+# CHECK:        13          LOCAL_MACRO(3);         // macro defined locally in this file
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:       >>> [5] #define LOCAL_MACRO(x) do { \
+# CHECK:       >>> [6] std::cout << "LOCAL_MACRO(" << x << ") = " << ((x) * 10) << "\n"; \
+
+# CHECK:        14          GREET_AND_CALC("Alice",2,4); // macro from macros2 calling CALC_SUM
+# CHECK-NEXT:   macro stepping finished. Returning to original PC.
+
+# CHECK:        >>> [12]   #define GREET_AND_CALC(name,x,y) do { \
+
+# CHECK:       >>> [13] std::cout << "Greetings, " << name << "!\n"; \
+# CHECK:       >>> [14] CALC_SUM(x,y); \
+# CHECK:       >>> [8] int sum = (x) + (y); \
+# CHECK:       >>> [9] std::cout << "SUM(" << x << "," << y << ") = " << sum << "\n"; \
+# CHECK:       macro stepping finished. Returning to original PC.

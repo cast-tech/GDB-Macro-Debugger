@@ -1,0 +1,16 @@
+struct Point { int x , y ; } ;
+int main ( ) {
+Point p ;
+#start11
+#line 11 "/debugger-improvement/tests/macro_set_multiple_fields/project/macro.cpp" 3 "/debugger-improvement/tests/macro_set_multiple_fields/project/macro.cpp"
+do { 
+#line 11 "/debugger-improvement/tests/macro_set_multiple_fields/project/macro.cpp" 4 "/debugger-improvement/tests/macro_set_multiple_fields/project/macro.cpp"
+( p ) . x = ( 3 ) ; 
+#line 11 "/debugger-improvement/tests/macro_set_multiple_fields/project/macro.cpp" 5 "/debugger-improvement/tests/macro_set_multiple_fields/project/macro.cpp"
+( p ) . y = ( 4 ) ; 
+#line 11 "/debugger-improvement/tests/macro_set_multiple_fields/project/macro.cpp" 5 "/debugger-improvement/tests/macro_set_multiple_fields/project/macro.cpp"
+} while ( 0 ) 
+#end
+;
+return 0 ;
+}

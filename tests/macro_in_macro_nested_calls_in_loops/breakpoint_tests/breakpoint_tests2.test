@@ -1,0 +1,29 @@
+# RUN: clang++ -g3 -frecord-command-line %p/../project/macro.cpp -o %t.out   
+# RUN: gdb -q -x %p/../../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../../test_macro_locals.py" \
+
+# RUN:   -ex "break %p/../project/macro.cpp:23" \
+
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_next" \
+# RUN:   -ex "macro_step" \
+
+# RUN:   -ex "macro_break %p/../project/macro.cpp 8" \
+
+# RUN:   -ex "c" \
+# RUN:   -ex "c" \
+# RUN:   -ex "c" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s 
+
+# CHECK:        >>> [13] for (int i = 0; i < (n); ++i) { \
+# CHECK:        >>> [14] arr[i] = i; \
+# CHECK:        >>> [15] PRINT_SUM(i, n); \
+# CHECK:        >>> [5] int s = (a) + (b); \
+
+# CHECK:        >>> [8] std::cout << "[PRINT_SUM] Double = " << d << std::endl; \
+# CHECK:        >>> [8] std::cout << "[PRINT_SUM] Double = " << d << std::endl; \
+# CHECK:        >>> [8] std::cout << "[PRINT_SUM] Double = " << d << std::endl; \

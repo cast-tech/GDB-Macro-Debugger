@@ -1,0 +1,12 @@
+# RUN: %p/../../preprocessor_changer_plugin/build/preprocessorChanger project/macro.cpp -o %t.out
+
+# RUN: sed -n '/#start/,/#end/p' %t.out  > %t.comments_removed_except_line_info
+
+# 2. Sanitize paths: Input file matches the output of the previous step
+# RUN: sed '/^#line/s|"[^"]*[/\\]\([^"]*\)"|"\1"|g' %t.comments_removed_except_line_info > %t.sanitized
+
+# 3. Extract the expected macro expansion section and sanitize file paths
+# RUN: sed -n '/#start/,/#end/p' %S/expected_macro_expansion_with_line.txt | sed '/^#line/s|"[^"]*[/\\]\([^"]*\)"|"\1"|g' > %t.expected.sanitized
+
+# 4. Compare
+# RUN: diff -B %t.sanitized %t.expected.sanitized

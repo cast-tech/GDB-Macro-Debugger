@@ -1,0 +1,29 @@
+# RUN: clang++ -g3 -frecord-command-line %p/project/macro.cpp -o %t.out
+
+# First test sequence at line 9
+# RUN: gdb -q -x %p/../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../test_macro_locals.py" \
+# RUN:   -ex "break macro.cpp:9" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "python-interactive save_step()" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK1
+
+# CHECK1: Variable states:
+# CHECK1-NEXT:   n = 1
+
+# Second test sequence at line 11
+# RUN: gdb -q -x %p/../../gdb_plugin/gdb.py %t.out \
+# RUN:   -ex "source %p/../test_macro_locals.py" \
+# RUN:   -ex "break macro.cpp:11" \
+# RUN:   -ex "run" \
+
+# RUN:   -ex "macro_step" \
+# RUN:   -ex "python-interactive save_step()" \
+
+# RUN:   -ex "quit" | /usr/bin/FileCheck-14 %s --check-prefix=CHECK2
+
+# CHECK2: Variable states:
+# CHECK2-NEXT:   n = 2
