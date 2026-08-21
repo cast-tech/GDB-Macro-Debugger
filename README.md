@@ -1,11 +1,12 @@
 # GDB-Macro-Debugger
+
 GDB plugin for interactive debugging of C/C++ macros with function-like capabilities.
 
 ## Clone the Repository
 
 ```bash
 git clone <repository_url>
-cd debugger-improvement
+cd GDB-Macro-Debugger
 ```
 
 ## Build the Docker Image (Optional)
@@ -26,13 +27,13 @@ docker run -it -v "$PWD":"/$(basename "$PWD")" image-name  /bin/bash
 Install required dependencies (in case of a Docker container, they are already installed):
 
 ```bash
-/path/to/debugger-improvement/scripts/install_deps.sh
+/path/to/GDB-Macro-Debugger/scripts/install_deps.sh
 ```
 
 Then build:
 
 ```bash
-/path/to/debugger-improvement/scripts/build.sh
+/path/to/GDB-Macro-Debugger/scripts/build.sh
 ```
 
 ## How to use 
@@ -67,7 +68,7 @@ clang++ -g3 -frecord-command-line /path/to/macro.cpp -o binary_path
 3. Run GDB with the macro debugger plugin
 
 ```bash
-gdb -x /path/to/debugger-improvement/gdb_plugin/gdb.py binary_path
+gdb -x /path/to/GDB-Macro-Debugger/gdb_plugin/gdb.py binary_path
 ```
 
 ### Commands
@@ -128,7 +129,7 @@ source /opt/venv/bin/activate
 
 3. Run tests
 ```bash
-/path/to/debugger-improvement/tests/test.sh
+/path/to/GDB-Macro-Debugger/tests/test.sh
 ```
 
 ## VS Code Extension (Optional)
@@ -162,7 +163,7 @@ Example:
             "program": "/path/to/executable",
             "cwd": "/path/to/project",
             "MIMode": "gdb",
-            "miDebuggerPath": "/path/to//usr/bin/gdb",
+            "miDebuggerPath": "/path/to/usr/bin/gdb",
             "stopAtEntry": true,
             "setupCommands": [
                 {
@@ -170,7 +171,7 @@ Example:
                     "ignoreFailures": true
                 },
                 {
-                    "text": "source /path/to/debugger-improvement/gdb_plugin/gdb.py",
+                    "text": "source /path/to/GDB-Macro-Debugger/gdb_plugin/gdb.py",
                     "ignoreFailures": false
                 }
             ]
