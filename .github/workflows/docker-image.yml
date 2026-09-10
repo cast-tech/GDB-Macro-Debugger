@@ -2,7 +2,7 @@ name: Build CI image
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
     paths:
       - 'Dockerfile'
   workflow_dispatch:   
