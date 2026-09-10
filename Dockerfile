@@ -50,7 +50,7 @@ RUN wget https://ftp.gnu.org/gnu/gdb/gdb-16.2.tar.xz && \
 
 RUN python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --upgrade pip \
-    && /opt/venv/bin/pip install lit \
+    && /opt/venv/bin/pip install lit==18.1.8 \
     && /opt/venv/bin/pip install black 
 
 CMD ["/bin/bash"]
