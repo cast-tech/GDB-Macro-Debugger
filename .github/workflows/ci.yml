@@ -77,6 +77,6 @@ jobs:
 
       - name: Run tests
         run: |
-          source /opt/venv/bin/activate
+          . /opt/venv/bin/activate
           chmod +x tests/test.sh
           ./tests/test.sh
