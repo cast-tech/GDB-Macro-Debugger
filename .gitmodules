@@ -1,0 +1,4 @@
+[submodule "tests/debugger_tests"]
+	path = tests/debugger_tests
+	url = git@github.com:cast-tech/Debugger-tests.git
+	branch = master
