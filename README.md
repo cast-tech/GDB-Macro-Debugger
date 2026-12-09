@@ -24,6 +24,14 @@ docker run -it -v "$PWD":"/$(basename "$PWD")" image-name  /bin/bash
 
 ## How to build 
 
+Install required dependencies (in case of a Docker container, they are already installed):
+
+```bash
+/path/to/GDB-Macro-Debugger/scripts/install_deps.sh
+```
+
+Then build:
+
 ```bash
 /path/to/GDB-Macro-Debugger/scripts/build.sh
 ```
